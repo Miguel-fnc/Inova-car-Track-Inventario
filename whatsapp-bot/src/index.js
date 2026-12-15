@@ -37,8 +37,10 @@ const {
 const DIAS_MAXIMOS = 3;                 // no procesar PDFs más viejos que esto
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
-const supabase = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
-
+const supabase = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
+  auth: { persistSession: false },
+  db: { schema: process.env.SUPABASE_SCHEMA || 'public' },   // esquema donde están las tablas
+});
 let sock = null;
 let ultimoQr = null;
 let estado = 'iniciando';
