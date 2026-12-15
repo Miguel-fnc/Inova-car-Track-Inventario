@@ -63,7 +63,6 @@ async function conectar() {
     browser: Browsers.ubuntu('Bot Facturas'),
     markOnlineOnConnect: false,          // para que tu celular siga recibiendo notificaciones
     syncFullHistory: false,
-    shouldSyncHistoryMessage: () => false,
   });
 
   sock.ev.on('creds.update', guardarCredenciales);
