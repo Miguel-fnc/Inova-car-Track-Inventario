@@ -161,7 +161,7 @@ async function procesarMensaje(mensaje) {
         ? `Factura – ${cliente.cliente}`
         : `Factura por revisar – ${nombreArchivo}`;
       const html = conCorreo
-        ? `<p>Hola ${escapar(cliente.cliente)},</p><p>Te compartimos tu factura adjunta.</p><p>Inova Car</p>`
+        ? `<p>Hola ${escapar(cliente.cliente)},</p><p>Te compartimos tu factura adjunta.</p><p>Atte: Inova Car</p>`
         : `<p>No se pudo enviar esta factura a un cliente (${cliente ? `${escapar(cliente.cliente)} no tiene correo ni WhatsApp` : `no está en la tabla ${escapar(TABLA_CLIENTES)}`}).</p>
            <p>Archivo: ${escapar(nombreArchivo)}</p>`;
       await enviarCorreo({ para, asunto, html, nombreArchivo, pdf });
