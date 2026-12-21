@@ -7,15 +7,14 @@
 
 const ZONA = 'America/Mexico_City';
 const HORA_INICIO = Number(process.env.WA_HORA_INICIO ?? 9);   // 9:00
-const HORA_FIN = Number(process.env.WA_HORA_FIN ?? 19);        // hasta las 18:59
+const HORA_FIN = Number(process.env.WA_HORA_FIN ?? 23);        // hasta las 23:59
 const DIAS_LABORALES = [1, 2, 3, 4, 5, 6];                     // lunes a sábado (0 = domingo)
 const MAX_INTENTOS = 3;
 
 const TEXTOS = [
-  'Hola, te comparto tu factura.',
-  'Buen día, aquí está tu factura 📄',
-  'Te envío la factura de tu pedido.',
-  'Hola, te mando tu factura. Cualquier cosa me avisas.',
+  `Buen día, te comparto tu factura.\pPor parte del señor ramon\pAtte: Inova car`,
+  `Te envío la factura de tu pedido.\pSaludos de parte del señor ramon\pAtte: Inova car`,
+  `Hola, te mando tu factura. Cualquier cosa me avisas.\pAtte: Inova car`,
 ];
 
 const minutos = (n) => n * 60 * 1000;

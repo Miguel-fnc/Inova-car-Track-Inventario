@@ -16,6 +16,7 @@ const resultCount  = document.querySelector('#resultCount');
 const facturarBtn  = document.querySelector('#submitButton');
 const emailDisplay = document.querySelector('#userEmailDisplay');
 const logoutButton = document.querySelector('#logoutBtn');
+const selFormaPago = document.querySelector('#selFormaPago');
 
 let clientes = [];
 
