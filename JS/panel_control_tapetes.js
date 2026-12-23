@@ -51,19 +51,38 @@ async function guardarCambio(input, producto, columna, tabla) {
     return;
   }
 
+  if (columna === 'stock' && (!Number.isInteger(nuevoValor) || nuevoValor < 0)) {
+    input.value = valorAnterior ?? '';
+    window.alert('El stock debe ser un número entero de 0 en adelante.');
+    return;
+  }
+
   input.disabled = true;
   input.title = 'Guardando…';
 
   try {
-    const { data, error } = await supabase
-      .from(tabla)
-      .update({ [columna]: nuevoValor })
-      .eq('id', producto.id)
-      .select('id')
-      .single();
+    if (columna === 'stock') {
+      // El stock ya no se edita directo: se registra como ajuste en el kardex (inventario.movimientos)
+      const { error } = await supabase
+        .schema('inventario')
+        .rpc('registrar_ajuste', {
+          p_tabla: tabla,
+          p_producto_id: String(producto.id),
+          p_stock_nuevo: nuevoValor,
+        });
 
-    if (error) throw error;
-    if (!data) throw new Error('No se encontró el producto para actualizar.');
+      if (error) throw error;
+    } else {
+      const { data, error } = await supabase
+        .from(tabla)
+        .update({ [columna]: nuevoValor })
+        .eq('id', producto.id)
+        .select('id')
+        .single();
+
+      if (error) throw error;
+      if (!data) throw new Error('No se encontró el producto para actualizar.');
+    }
 
     producto[columna] = nuevoValor;
     input.title = 'Guardado';
@@ -73,7 +92,7 @@ async function guardarCambio(input, producto, columna, tabla) {
     input.value = valorAnterior ?? '';
     input.title = 'No se guardó el cambio';
     input.style.borderColor = '#dc2626';
-    window.alert('No se guardó el cambio. Revisa tu conexión y los permisos de actualización en Supabase.');
+    window.alert(`No se guardó el cambio: ${error.message}`);
   } finally {
     input.disabled = false;
   }

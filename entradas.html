@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b46">
+    <meta name="description" content="Entradas de mercancía de Inova Car.">
+    <title>Entradas | Inova Car</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="CSS/panel.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body data-panel="entradas">
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="index.html" aria-label="Inova Car, inicio">
+          <span class="brand-mark"><i data-lucide="car-front"></i></span>
+          <span class="brand-word">inova<span>car</span></span>
+        </a>
+        <div class="side-caption">MENÚ PRINCIPAL</div>
+        <nav class="category-nav" id="categoryNav" aria-label="Categorías de inventario">
+          <a class="nav-item" href="panel_control_mobil.html">
+            <i data-lucide="droplets">
+            </i>
+            <span>Aceites Mobil</span>
+            <span class="nav-count">5</span>
+          </a>
+          <a class="nav-item" href="panel_control_castrol.html">
+            <i data-lucide="droplets">
+            </i>
+            <span>Aceites Castrol</span>
+            <span class="nav-count">3</span>
+          </a>
+          <a class="nav-item" href="panel_control_chevron.html">
+            <i data-lucide="droplets">
+            </i>
+            <span>Aceites Chevron</span>
+          </a>
+          <div class="nav-divider">
+          </div>
+          <a class="nav-item" href="panel_control_limpiparabrisas.html">
+            <i data-lucide="wind">
+            </i>
+            <span>Limpiaparabrisas</span>
+          </a>
+          <a class="nav-item" href="panel_control_filtros.html">
+            <i data-lucide="layers-3">
+            </i>
+            <span>Filtros</span>
+          </a>
+          <a class="nav-item" href="panel_control_bujias.html">
+            <i data-lucide="zap">
+            </i>
+            <span>Bujías</span>
+          </a>
+          <a class="nav-item" href="panel_control_cubrevolantes.html">
+            <i data-lucide="circle">
+            </i>
+            <span>Cubrevolantes</span>
+          </a>
+          <a class="nav-item" href="panel_control_tapetes.html">
+            <i data-lucide="grid-2x2">
+            </i>
+            <span>Tapetes</span>
+          </a>
+          <div class="nav-divider">
+          </div>
+          <a class="nav-item" href="pedidos.html">
+            <i data-lucide="receipt">
+            </i>
+            <span>Pedidos</span>
+          </a>
+          <a class="nav-item active" href="entradas.html" aria-current="page">
+            <i data-lucide="package-plus">
+            </i>
+            <span>Entradas</span>
+          </a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-foot"><span class="online-dot"></span> Sistema de inventario</div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú"><i data-lucide="menu"></i></button>
+          <div class="breadcrumbs">
+            <span>Inventario</span>
+            <i data-lucide="chevron-right"></i>
+            <strong id="breadcrumbCategory">Entradas</strong>
+          </div>
+          <div class="topbar-actions">
+            <div class="account-chip">
+              <span class="avatar"><i data-lucide="user-round"></i></span>
+              <span class="account-email" id="userEmailDisplay">Cargando cuenta</span>
+            </div>
+            <button id="logoutBtn" class="logout-button"><i data-lucide="log-out"></i><span>Cerrar sesión</span></button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <section class="page-heading">
+            <div>
+              <p class="kicker">INOVA CAR <span>·</span> COMPRAS A PROVEEDORES</p>
+              <h1 id="pageTitle">Entradas de mercancía</h1>
+            </div>
+          </section>
+
+          <!-- 1. Datos de la entrada -->
+          <section class="inventory-card" aria-labelledby="datosTitle">
+            <div class="table-heading">
+              <div>
+                <div class="table-title-row">
+                  <span class="table-title-icon"><i data-lucide="truck"></i></span>
+                  <h2 id="datosTitle">Datos de la entrada</h2>
+                </div>
+                <p>De quién es la mercancía y con qué factura o nota llegó.</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="campo">
+                <span class="campo-label">Proveedor</span>
+                <div class="campo-fila">
+                  <label class="line-filter">
+                    <select id="selProveedor" aria-label="Proveedor"><option value="">Cargando…</option></select>
+                  </label>
+                  <button type="button" id="nuevoProveedor" class="boton-secundario">+ Nuevo</button>
+                </div>
+              </div>
+              <label class="campo">
+                <span class="campo-label">Folio del proveedor</span>
+                <input id="folio" class="campo-input" placeholder="Ej. A-1234" autocomplete="off">
+              </label>
+              <label class="campo">
+                <span class="campo-label">Fecha</span>
+                <input id="fecha" type="date" class="campo-input">
+              </label>
+              <label class="campo campo-ancho">
+                <span class="campo-label">Notas</span>
+                <input id="notas" class="campo-input" placeholder="Opcional" autocomplete="off">
+              </label>
+              <label class="campo-check campo-ancho">
+                <input type="checkbox" id="actualizarCosto" checked>
+                Actualizar el costo de compra (precio) de los productos con lo que capture aquí
+              </label>
+            </div>
+          </section>
+
+          <!-- 2. Productos recibidos -->
+          <section class="inventory-card" aria-labelledby="productosTitle">
+            <div class="table-heading">
+              <div>
+                <div class="table-title-row">
+                  <span class="table-title-icon"><i data-lucide="package"></i></span>
+                  <h2 id="productosTitle">Productos recibidos</h2>
+                  <span class="result-count" id="partidasCount">0 productos</span>
+                </div>
+                <p>La cantidad va en litros y en garrafas (Pieza de cada uno).</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Stock actual</th>
+                    <th>Cantidad (pzs)</th>
+                    <th>Costo unitario</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="partidasBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="4" class="total-label">Total de la entrada</td>
+                    <td class="price total-general" id="totalEntrada">$0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="nota-acciones">
+              <button type="button" id="agregarPartida" class="agregar-partida">
+                <i data-lucide="plus"></i> Agregar producto
+              </button>
+            </div>
+            <p id="avisoEntrada" class="aviso" role="status"></p>
+            <div class="submit-button">
+              <button type="button" id="registrarEntrada" class="boton-principal">Registrar entrada</button>
+            </div>
+          </section>
+
+          <!-- 3. Últimas entradas -->
+          <section class="inventory-card" aria-labelledby="ultimasTitle">
+            <div class="table-heading">
+              <div>
+                <div class="table-title-row">
+                  <span class="table-title-icon"><i data-lucide="history"></i></span>
+                  <h2 id="ultimasTitle">Últimas entradas</h2>
+                </div>
+                <p>Las 10 más recientes.</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Entrada</th>
+                    <th>Fecha</th>
+                    <th>Proveedor</th>
+                    <th>Folio</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="ultimasBody">
+                  <tr><td colspan="5" class="empty-cell">Cargando…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <footer class="page-footer">© 2026 Inova Car <span></span> Hecho para llevar tu negocio en orden.</footer>
+        </div>
+      </main>
+    </div>
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+    <script src="JS/ui.js" defer></script>
+    <script type="module" src="JS/entradas.js"></script>
+  </body>
+</html>

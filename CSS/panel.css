@@ -850,3 +850,61 @@ tbody tr:last-child td {
         transition-duration:.01ms!important
     }
 }
+
+/* ===== Formularios (Entradas, Pedidos…) ===== */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px 18px;
+    padding: 0 17px 17px;
+}
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo-ancho { grid-column: 1 / -1; }
+.campo-label { color: #8997a2; font-size: 9px; font-weight: 700; letter-spacing: .25px; text-transform: uppercase; }
+.campo-fila { display: flex; gap: 8px; }
+.campo-fila .line-filter { flex: 1; }
+.campo-input {
+    height: 36px; padding: 0 10px;
+    border: 1px solid #e5ebef; border-radius: 8px;
+    color: #304658; background: #fff; font: inherit; font-size: 11px; outline: 0;
+}
+.campo-input:focus { border-color: #88bdc2; box-shadow: 0 0 0 3px #e8f4f3; }
+.campo-check { display: flex; align-items: center; gap: 8px; color: #596c7b; font-size: 11px; }
+
+.boton-secundario {
+    padding: 0 12px; border: 1px solid #88bdc2; border-radius: 8px;
+    background: #fff; color: #318a74; font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.boton-principal {
+    padding: 10px 20px; margin-bottom: 20px; border: 0; border-radius: 6px;
+    background: #3fba89; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.boton-principal:hover { background: #2f9c71; }
+.boton-principal:disabled { opacity: .6; cursor: wait; }
+
+.aviso { min-height: 18px; margin: 12px 17px 0; font-size: 11px; color: #738391; }
+.aviso[data-tipo="ok"]    { color: #318a74; font-weight: 600; }
+.aviso[data-tipo="error"] { color: #b64b44; font-weight: 600; }
+
+/* ===== Tablas con renglones (Entradas, Pedidos…) ===== */
+.producto-filter { min-width: 280px; }
+tfoot td { border-top: 1px solid #edf1f3; font-weight: 700; }
+.total-label { text-align: right; color: #2b4356; font-size: 11px; }
+.total-general { font-size: 13px; }
+.nota-acciones { display: flex; padding: 12px 17px 0; }
+.agregar-partida {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
+    border: 1px dashed #88bdc2; border-radius: 8px; background: #fff;
+    color: #318a74; font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.agregar-partida svg { width: 14px; height: 14px; }
+.agregar-partida:disabled { opacity: .5; cursor: wait; }
+.partida-quitar { border: 0; background: transparent; color: #b64b44; font-size: 14px; cursor: pointer; }
+.campo-fila .line-filter {
+    min-width: 0;
+}
+.boton-secundario {
+    flex-shrink: 0;
+    white-space: nowrap;
+    height: 36px;
+}
