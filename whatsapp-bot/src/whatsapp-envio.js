@@ -12,9 +12,9 @@ const DIAS_LABORALES = [1, 2, 3, 4, 5, 6];                     // lunes a sábad
 const MAX_INTENTOS = 3;
 
 const TEXTOS = [
-  `Buen día, te comparto tu factura.\pPor parte del señor ramon\pAtte: Inova car`,
-  `Te envío la factura de tu pedido.\pSaludos de parte del señor ramon\pAtte: Inova car`,
-  `Hola, te mando tu factura. Cualquier cosa me avisas.\pAtte: Inova car`,
+  `Buen día, te comparto tu factura.\nPor parte del señor ramon\nAtte: Inova car`,
+  `Te envío la factura de tu pedido.\nSaludos de parte del señor ramon\nAtte: Inova car`,
+  `Hola, te mando tu factura. Cualquier cosa me avisas.\nAtte: Inova car`,
 ];
 
 const minutos = (n) => n * 60 * 1000;
@@ -53,7 +53,7 @@ export function siguienteHorario(desde) {
 // Cuándo mandar una factura nueva: en 2 a 6 minutos, o al abrir el siguiente horario laboral
 // (más unos minutos al azar para que no salgan todas juntas a las 9:00).
 export function programarEnvio(ahora = new Date()) {
-  const propuesta = new Date(ahora.getTime() + minutos(alAzar(2, 6)));
+  const propuesta = new Date(ahora.getTime() + minutos(alAzar(1, 2)));
   if (dentroDeHorario(propuesta)) return propuesta;
   return new Date(siguienteHorario(propuesta).getTime() + minutos(alAzar(0, 20)));
 }

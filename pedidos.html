@@ -137,8 +137,11 @@
                 <p>Llena los campos necesarios para poder realizar tu factura de manera automática.</p>
               </div>
             </div>
+            <div class="check-factura">
+              <span><input id="buttonFacturar" type="checkbox"><p>Marcar si este pedido es facturado</p></span>
+            </div>
             <div class="table-scroll">
-              <table>
+              <table>  
                 <thead>
                   <tr>
                     <th>Cliente</th>
@@ -181,8 +184,37 @@
               </tbody>
               </table>
             </div>
+            <div class="table-pedido">
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Stock</th>
+                      <th>Cantidad (piezas)</th>
+                      <th>Precio unitario</th>
+                      <th>Importe</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="partidasBody"></tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="4" class="total-label">Total</td>
+                      <td class="price total-general" id="totalPedido">$0.00</td>
+                      <td></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              <div class="nota-acciones">
+                <button type="button" id="agregarPartida" class="agregar-partida">
+                  <i data-lucide="plus"></i> Agregar producto
+                </button>
+              </div>
+            </div>
             <div class= "submit-button">
-              <button id="submitButton">Facturar</button>
+              <button id="submitButton">Realizar Pedido</button>
             </div>
           </section>
           <footer class="page-footer">© 2026 Inova Car <span></span> Hecho para llevar tu negocio en orden.</footer>
@@ -192,7 +224,7 @@
     <div class="sidebar-scrim" id="sidebarScrim">
     </div>
     <script src="JS/ui.js" defer></script>
-    <script type="module" src="JS/pedidos.js">
-    </script>
+    <script type="module" src="JS/pedidos.js"></script>
+    <script type="module" src="JS/productos.js"></script>
   </body>
 </html>

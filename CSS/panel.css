@@ -908,3 +908,20 @@ tfoot td { border-top: 1px solid #edf1f3; font-weight: 700; }
     white-space: nowrap;
     height: 36px;
 }
+
+.check-factura{
+    padding: 1.5rem;
+    font-size:9px;
+    font-weight:600;
+}
+
+.check-factura input[type="checkbox"] {
+    margin-right: 0.5rem;
+    
+}
+
+.check-factura span {
+    display: flex;
+    color:#828e99;
+    font-family:Manrope,sans-serif;
+}
