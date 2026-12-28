@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { cargarProductos, crearSelectProductos } from './productos.js';
+import { cargarProductos } from './productos.js';
 
 const SUPABASE_URL = 'https://kxvedkhwuivbefdgrrzt.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4dmVka2h3dWl2YmVmZGdycnp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMTUzMzgsImV4cCI6MjEwNTU5MTMzOH0.iAn67wdxPf1qB1Q7KWIQd3c1yS5eouS8Av6nv2t3vlw';
@@ -27,7 +27,8 @@ const ultimasBody    = document.querySelector('#ultimasBody');
 const emailDisplay   = document.querySelector('#userEmailDisplay');
 const logoutButton   = document.querySelector('#logoutBtn');
 
-let plantillaProductos = null;
+const listaProductos = document.querySelector('#listaProductos');
+const productosPorTexto = new Map(); // "texto visible" → { tabla, id, descripcion, stock, precio }
 
 // --- Cuenta y cerrar sesión ---
 const email = sessionStorage.getItem('userEmail');
@@ -81,20 +82,39 @@ async function nuevoProveedor() {
 // --- Productos ---
 async function prepararProductos() {
   const grupos = await cargarProductos(supabase);
-  plantillaProductos = crearSelectProductos(grupos);
+
+  productosPorTexto.clear();
+  listaProductos.replaceChildren();
+
+  for (const { tabla, productos } of grupos) {
+    for (const p of productos) {
+      const texto = `#${p.id} · ${p.descripcion} · ${tabla}`;
+      productosPorTexto.set(texto, { tabla, ...p });
+      listaProductos.append(new Option(texto));
+    }
+  }
 }
 
 // --- Renglones ---
 function crearPartida() {
-  const producto = plantillaProductos.cloneNode(true);
+  // 1) Producto: buscador conectado al datalist (el navegador filtra al escribir)
+  const producto = document.createElement('input');
+  producto.type = 'text';
+  producto.setAttribute('list', 'listaProductos');
+  producto.placeholder = 'Escribe para buscar…';
+  producto.className = 'partida-producto';
+  producto.setAttribute('aria-label', 'Producto');
+
   const productoWrap = document.createElement('label');
   productoWrap.className = 'line-filter producto-filter';
   productoWrap.append(producto);
 
+  // 2) Stock: se llena al elegir producto
   const stock = document.createElement('span');
   stock.className = 'product-detail partida-stock';
   stock.textContent = '—';
 
+  // 3) Cantidad en piezas
   const cantidad = document.createElement('input');
   cantidad.type = 'number';
   cantidad.min = '1';
@@ -103,6 +123,7 @@ function crearPartida() {
   cantidad.className = 'stock-input partida-cantidad';
   cantidad.setAttribute('aria-label', 'Cantidad recibida');
 
+  // 4) Costo unitario (lo que te cobra el proveedor)
   const costo = document.createElement('input');
   costo.type = 'number';
   costo.min = '0';
@@ -111,16 +132,19 @@ function crearPartida() {
   costo.className = 'precio-input partida-costo';
   costo.setAttribute('aria-label', 'Costo unitario');
 
+  // 5) Subtotal: lo calcula recalcular()
   const subtotal = document.createElement('span');
   subtotal.className = 'price partida-subtotal';
   subtotal.textContent = moneda.format(0);
 
+  // 6) Botón para quitar el renglón
   const quitar = document.createElement('button');
   quitar.type = 'button';
   quitar.className = 'partida-quitar';
   quitar.textContent = '✕';
   quitar.setAttribute('aria-label', 'Quitar producto');
 
+  // Arma la fila y la mete en la tabla
   const tr = document.createElement('tr');
   tr.append(
     celda(productoWrap),
@@ -134,12 +158,24 @@ function crearPartida() {
   recalcular();
 }
 
-// Al elegir un producto: muestra su stock y propone su último costo
-function alElegirProducto(select) {
-  const tr = select.closest('tr');
-  const opcion = select.selectedOptions[0];
-  tr.querySelector('.partida-stock').textContent = opcion.dataset.stock;
-  tr.querySelector('.partida-costo').value = opcion.dataset.precio;
+// Al escribir en el buscador: si el texto es un producto de la lista, guarda sus datos
+// en el dataset, muestra su stock y propone su último costo. Si no, los borra.
+function alElegirProducto(input) {
+  const tr = input.closest('tr');
+  const prod = productosPorTexto.get(input.value);
+
+  if (prod) {
+    input.dataset.tabla = prod.tabla;
+    input.dataset.productoId = prod.id;
+    input.dataset.descripcion = prod.descripcion;
+  } else {
+    delete input.dataset.tabla;
+    delete input.dataset.productoId;
+    delete input.dataset.descripcion;
+  }
+
+  tr.querySelector('.partida-stock').textContent = prod ? prod.stock : '—';
+  tr.querySelector('.partida-costo').value = prod?.precio ?? '';
   recalcular();
 }
 
@@ -165,19 +201,18 @@ function obtenerPartidas() {
 
   return filas.map((tr, i) => {
     const n = i + 1;
-    const productoSel = tr.querySelector('.partida-producto');
+    const producto = tr.querySelector('.partida-producto');
     const cantidad = tr.querySelector('.partida-cantidad').valueAsNumber;
     const costo = tr.querySelector('.partida-costo').valueAsNumber;
 
-    if (!productoSel.value) throw new Error(`Renglón ${n}: elige un producto.`);
+    if (!producto.dataset.productoId) throw new Error(`Renglón ${n}: elige un producto de la lista.`);
     if (!Number.isInteger(cantidad) || cantidad < 1) throw new Error(`Renglón ${n}: la cantidad debe ser un número entero mayor a 0.`);
     if (!Number.isFinite(costo) || costo < 0) throw new Error(`Renglón ${n}: escribe el costo unitario.`);
 
-    const [tabla, productoId] = productoSel.value.split('|');
     return {
-      tabla,
-      producto_id: productoId,
-      descripcion: productoSel.selectedOptions[0].dataset.descripcion,
+      tabla: producto.dataset.tabla,
+      producto_id: producto.dataset.productoId,
+      descripcion: producto.dataset.descripcion,
       cantidad,
       costo_unitario: redondear(costo),
     };
@@ -265,9 +300,9 @@ async function cargarUltimas() {
 }
 
 // --- Eventos ---
-partidasBody.addEventListener('input', recalcular);
-partidasBody.addEventListener('change', (e) => {
+partidasBody.addEventListener('input', (e) => {
   if (e.target.matches('.partida-producto')) alElegirProducto(e.target);
+  else recalcular();
 });
 partidasBody.addEventListener('click', (e) => {
   const boton = e.target.closest('.partida-quitar');

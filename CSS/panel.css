@@ -472,6 +472,16 @@ button {
     box-shadow:0 0 0 3px #e8f4f3
 }
 
+.line-filter input {
+    width:100%;
+    min-width:0;
+    border:0;
+    outline:0;
+    color:#304658;
+    background:transparent;
+    font-size:10px
+}
+
 .search-box {
     display:flex;
     width:auto;

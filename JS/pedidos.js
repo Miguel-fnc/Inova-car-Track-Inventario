@@ -24,6 +24,8 @@ const buttonFacturar = document.querySelector('#buttonFacturar');
 const partidasBody = document.querySelector('#partidasBody');
 const totalPedido  = document.querySelector('#totalPedido');
 const agregarBtn   = document.querySelector('#agregarPartida');
+const listaProductos = document.querySelector('#listaProductos');
+const productosPorTexto = new Map();   // "texto visible" → { tabla, id, descripcion, stock }
 
 let plantillaProductos = null;
 
@@ -120,13 +122,23 @@ function mostrarCliente() {
 }
 
 async function prepararProductos() {
-  agregarBtn.disabled = true;                      // no se puede agregar hasta que carguen
-  const grupos = await cargarProductos(supabase);  // lee las 15 tablas
-  plantillaProductos = crearSelectProductos(grupos);
+  agregarBtn.disabled = true;
+  const grupos = await cargarProductos(supabase);
+
+  productosPorTexto.clear();
+  listaProductos.replaceChildren();
+
+  for (const { tabla, productos } of grupos) {
+    for (const p of productos) {
+      const texto = `#${p.id} · ${p.descripcion} · ${tabla}`;
+      productosPorTexto.set(texto, { tabla, id: p.id, descripcion: p.descripcion, stock: p.stock });
+      listaProductos.append(new Option(texto));
+    }
+  }
+
   agregarBtn.disabled = false;
   crearRenglon();
-
-  console.log('Productos cargados:', plantillaProductos.options.length - 1);
+  console.log('Productos cargados:', productosPorTexto.size);
 }
 
 function celda(...hijos) {
@@ -137,7 +149,12 @@ function celda(...hijos) {
 
 function crearRenglon() {
   // 1) Producto: una COPIA del molde que cargamos en el paso 2
-  const producto = plantillaProductos.cloneNode(true);
+  const producto = document.createElement('input');
+  producto.type = 'text';
+  producto.setAttribute('list', 'listaProductos');   // lo conecta con el datalist
+  producto.placeholder = 'Escribe para buscar…';
+  producto.className = 'partida-producto';
+
   const productoWrap = document.createElement('label');
   productoWrap.className = 'line-filter producto-filter';
   productoWrap.append(producto);
@@ -205,42 +222,92 @@ function calcularImporte(){
 }
 
 async function realizarPedido() {
-  const esFactura = buttonFacturar.checked ? 'factura' : 'remision';
-  const partidas = [];
+  const esFactura = buttonFacturar.checked;
 
-  const filas = partidasBody.querySelectorAll('tr');
-  for (const f of filas) {
-    const producto = f.querySelector('.partida-producto');
-    const [tabla, productoId] = producto.value.split('|');
-
-    partidas.push({
-      tabla: tabla,
-      producto_id: productoId,
-      descripcion: f.querySelector('.partida-producto').selectedOptions[0].dataset.descripcion,
-      cantidad: Number(f.querySelector('.partida-cantidad').value),
-      precio_unitario: Number(f.querySelector('.partida-precio').value),
-    });
+  // ---------- 1) Validar los datos de factura (solo si es factura) ----------
+  if (esFactura) {
+    if (!selCliente.value || !selMetodo.value || !selForma.value || !selUso.value) {
+      alert('Para facturar selecciona cliente, método de pago, forma de pago y uso de CFDI.');
+      return;
+    }
+    const c = clientes.find((cli) => cli.id === selCliente.value);
+    if (!c || !c.rfc || !c.codigo_postal || !c.regimen_fiscal) {
+      alert('Este cliente no tiene RFC, código postal o régimen fiscal. Complétalo antes de facturar.');
+      return;
+    }
   }
 
-  console.log('Partidas:', partidas);   // revisa en consola antes de mandar
-
-  const { data, error } = await db_inv.rpc('registrar_venta', {
-    p_tipo_documento: esFactura,
-    p_cliente_id:     selCliente.value || null,
-    p_cliente_nombre: null,
-    p_metodo_pago:    esFactura ? selMetodo.value : null,
-    p_forma_pago:     esFactura ? selForma.value : null,
-    p_uso_cfdi:       esFactura ? selUso.value : null,
-    p_notas:          null,
-    p_partidas:       partidas,
-  });
-
-  if (error) {
-    alert(`No se pudo registrar el pedido: ${error.message}`);
+  // ---------- 2) Juntar los renglones ----------
+  const filas = partidasBody.querySelectorAll('tr');
+  if (filas.length === 0) {
+    alert('Agrega al menos un producto.');
     return;
   }
 
-  console.log('Venta registrada:', data);   // { id, folio_remision, total }
+  const partidas = [];
+  for (const f of filas) {
+    const producto = f.querySelector('.partida-producto');
+    const cantidad = f.querySelector('.partida-cantidad').valueAsNumber;
+    const precio   = f.querySelector('.partida-precio').valueAsNumber;
+
+    if (!producto.dataset.productoId) {
+      alert('Hay un renglón sin producto válido. Elige uno de la lista.');
+      producto.focus();
+      return;
+    }
+    if (!Number.isInteger(cantidad) || cantidad <= 0) {
+      alert(`La cantidad de "${producto.dataset.descripcion}" debe ser un número entero mayor a 0.`);
+      return;
+    }
+    if (!Number.isFinite(precio) || precio < 0) {
+      alert(`Escribe el precio de "${producto.dataset.descripcion}".`);
+      return;
+    }
+
+    partidas.push({
+      tabla:           producto.dataset.tabla,
+      producto_id:     producto.dataset.productoId,
+      descripcion:     producto.dataset.descripcion,
+      cantidad:        cantidad,
+      precio_unitario: precio,
+    });
+  }
+
+  // ---------- 3) Confirmar ----------
+  const tipo = esFactura ? 'factura' : 'remisión';
+  if (!confirm(`¿Registrar esta ${tipo} con ${partidas.length} producto(s)? Se descontará del inventario.`)) {
+    return;
+  }
+
+  // ---------- 4) Mandar a Supabase ----------
+  PedidoBtn.disabled = true;   // evita que le den doble clic y se registre dos veces
+  try {
+    const { data, error } = await db_inv.rpc('registrar_venta', {
+      p_tipo_documento: esFactura ? 'factura' : 'remision',
+      p_cliente_id:     selCliente.value || null,
+      p_cliente_nombre: null,
+      p_metodo_pago:    esFactura ? selMetodo.value : null,
+      p_forma_pago:     esFactura ? selForma.value  : null,
+      p_uso_cfdi:       esFactura ? selUso.value    : null,
+      p_notas:          null,
+      p_partidas:       partidas,
+    });
+
+    if (error) throw error;
+
+    // ---------- 5) Avisar y limpiar ----------
+    const folio = data.folio_remision ? ` · Remisión R-${data.folio_remision}` : '';
+    alert(`Pedido registrado (#${data.id}${folio}). Total: $${Number(data.total).toFixed(2)}`);
+
+    partidasBody.replaceChildren();          // borra todos los renglones
+    await prepararProductos();                // recarga el stock nuevo y crea un renglón vacío
+    totalPedido.textContent = '$0.00';
+  } catch (error) {
+    console.error('Error al registrar el pedido:', error);
+    alert(`No se pudo registrar el pedido: ${error.message}`);
+  } finally {
+    PedidoBtn.disabled = false;
+  }
 }
 
 // --- Arranque: carga todo al mismo tiempo ---
@@ -323,7 +390,27 @@ PedidoBtn.addEventListener('click', () => {
   }
 });
 
+partidasBody.addEventListener('change', (e) => {
+  if (!e.target.matches('.partida-producto')) return;
+
+  const input = e.target;
+  const fila = input.closest('tr');
+  const prod = productosPorTexto.get(input.value);
+
+  if (prod) {
+    input.dataset.tabla = prod.tabla;
+    input.dataset.productoId = prod.id;
+    input.dataset.descripcion = prod.descripcion;
+    fila.querySelector('.partida-stock').textContent = prod.stock;
+  } else {
+    // escribieron algo que no es de la lista
+    delete input.dataset.tabla;
+    delete input.dataset.productoId;
+    delete input.dataset.descripcion;
+    fila.querySelector('.partida-stock').textContent = '—';
+  }
+});
+
 prepararProductos();
 esFactura();
-realizarPedido();
 iniciar();

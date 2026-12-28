@@ -76,3 +76,13 @@ export function crearSelectProductos(grupos) {
   }
   return select;
 }
+
+export function crearBusquedaProductos() {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'partida-producto';
+  input.placeholder = 'Buscar producto…';
+  input.autocomplete = 'off';
+  input.setAttribute('aria-label', 'Buscar producto');
+  return input;
+}
